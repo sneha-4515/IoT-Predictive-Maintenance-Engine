@@ -1,154 +1,64 @@
-# 🏭 IOT – Predictive Maintenance System
+# FactoryGuard AI: IoT Predictive Maintenance
 
-## 📌 Project Overview
-FactoryGuard AI is a machine learning-based predictive maintenance system designed to forecast machine failures within the next 24 hours using telemetry sensor data.
+Predicts whether a machine will fail in the next 24 hours, using hourly sensor readings from 100 machines over one year.
 
-The objective is to minimize unexpected breakdowns and reduce downtime by prioritizing high-recall predictive models.
+**Notebook:** [FactoryGuard_AI_Week1_to_4.ipynb](Notebooks/FactoryGuard_AI_Week1_to_4.ipynb)
 
----
+## Results
 
-## 🎯 Business Objective
-- Predict machine failure within next 24 hours
-- Reduce false negatives (missed failures)
-- Optimize maintenance scheduling
-- Improve operational reliability
+Tested on November and December, which the model never saw. It uses sensor readings and basic machine details only.
 
----
+| Measure | Tuned XGBoost | Random guessing |
+|---|---|---|
+| ROC-AUC | **0.972** | 0.5 |
+| PR-AUC | **0.317** | 0.019 |
 
-## 📂 Dataset Description
+At the chosen alert threshold:
 
-The dataset consists of telemetry sensor readings including:
+- **Recall 77%, precision 26%** for hourly alerts (F1 0.39).
+- **110 of 111 failures** had at least one alert in the 24 hours before.
+- **The cost:** about 7 hours of false alerts per machine per week.
 
-- Volt
-- Rotate
-- Pressure
-- Vibration
-- MachineID
-- Datetime
-- Failure indicator (Target variable: `failure_next_24h`)
+Models compared on validation data (September and October):
 
----
+| Model | ROC-AUC | PR-AUC |
+|---|---|---|
+| XGBoost (tuned) | 0.977 | 0.363 |
+| Random Forest | 0.977 | 0.332 |
+| XGBoost | 0.976 | 0.319 |
+| Logistic Regression | 0.960 | 0.270 |
 
-# 📅 Week 1 – Data Engineering & EDA
+## Approach
 
-## 🔹 Tasks Performed
-- Data Cleaning
-- Handling Missing Values (Interpolation + Forward/Backward Fill)
-- Exploratory Data Analysis
-- Feature Preparation
-- Target Variable Engineering (`failure_next_24h`)
-- Dataset Merging ( multiple sources used)
+1. **Target:** each hour is marked 1 if the machine fails in the following 24 hours. The notebook checks this against a real failure.
+2. **Features:** recent readings, 4-hour averages, and 24-hour averages and spread for voltage, rotation, pressure and vibration, plus machine model and age.
+3. **Split:** by time, with 24-hour gaps so no period can see into the next.
+4. **Tuning:** randomized search with time-ordered folds, scored on PR-AUC because only about 2% of hours come before a failure.
+5. **Explanations:** SHAP shows that 24-hour averages matter most. Before failures, vibration, pressure and voltage rise while rotation drops.
+6. **API:** a small Flask app returns a failure score, an alert and the main reasons.
 
-## 🔹 Key Learnings
-- Identified class imbalance
-- Understood sensor behavior before failure
-- Prepared modeling-ready dataset
+## Limitations
 
----
+- **Simulated data:** this is the Microsoft Azure Predictive Maintenance dataset, so real machines will be harder to predict.
+- **Error log left out:** adding it raises PR-AUC to 0.998, but only because an error is logged exactly 24 hours before 702 of the 719 failures. That pattern would not hold in a real factory.
+- **Same machines:** the test covers later dates for the same 100 machines, not machines the model has never seen.
+- **Scores are not exact probabilities:** use them to rank risk.
 
-# 📅 Week 2 – Modeling & Hyperparameter Tuning
+## Run it
 
-## 🎯 Goal
-Beat baseline model and improve Recall & F1-Score.
+Open the notebook in Colab with the badge at the top and choose **Run all**. It downloads the telemetry file (80 MB) and takes a few minutes. The last section starts the API and tests it.
 
----
+## Files
 
-## 🤖 Models Implemented
+- `Notebooks/FactoryGuard_AI_Week1_to_4.ipynb`: the full project
+- `Data/`: failures, errors, maintenance and machine details
 
-### 1️⃣ Random Forest Classifier
-- Used class_weight = 'balanced'
-- Baseline tree-based model
+## Tech stack
 
-### 2️⃣ XGBoost Classifier
-- High-performance gradient boosting model
-- Used scale_pos_weight to handle imbalance
+Python, pandas, scikit-learn, XGBoost, SHAP, Flask, Matplotlib
 
----
+## Authors
 
-## 🔍 Hyperparameter Optimization
+**Sneha** · [GitHub](https://github.com/sneha-4515) · [LinkedIn](https://www.linkedin.com/in/snehagoyaljain/)
 
-- Used RandomizedSearchCV
-- Optimized:
-  - n_estimators
-  - max_depth
-  - learning_rate
-  - subsample
-  - colsample_bytree
-
----
-
-## 📊 Evaluation Metrics
-
-We prioritized:
-
-- ✅ F1-Score
-- ✅ Recall (Minimizing False Negatives)
-- ❌ Not Accuracy (due to class imbalance)
-
----
-
-## 🧠 Why Recall is Important?
-
-In predictive maintenance:
-- Missing a failure (False Negative) is costlier than false alarm.
-- Therefore, Recall is prioritized over Accuracy.
-
----
-
-## 🔄 ML Pipeline Flow
-
-1. Data Cleaning
-2. Feature Engineering
-3. Train-Test Split
-4. Handle Class Imbalance
-5. Model Training
-6. Hyperparameter Tuning
-7. Final Evaluation
-
----
-
-## 🛠 Tech Stack
-
-- Python
-- Pandas
-- NumPy
-- Scikit-Learn
-- XGBoost
-- Matplotlib / Seaborn
-
----
-
-## 📈 Future Improvements
-
-- SMOTE for imbalance handling
-- Time-series feature engineering
-- Rolling window statistics
-- SHAP for explainability
-- Deployment using Flask / FastAPI
-
----
-
-Folder Structure
-
-IoT-Predictive-Maintenance-Engine/
-│
-├── data/
-├── notebooks/
-│   ├── IoT-Predictive-Maintenance-Engine.ipynb
-│ 
-├── src/
-├── README.md
-
-## ⭐ Key Takeaway
-
-This project demonstrates end-to-end predictive modeling with emphasis on:
-- Business-oriented metric selection
-- Handling imbalanced classification
-- Hyperparameter optimization
-- Industry-grade ML pipeline
-## 👩‍💻 Author
-
-Sneha 
-Data Scientist 
-
----
+Team project with Darshit Shingala and Rudra Thumar.

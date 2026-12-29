@@ -148,7 +148,7 @@ This project demonstrates end-to-end predictive modeling with emphasis on:
 - Industry-grade ML pipeline
 ## 👩‍💻 Author
 
-Sneha  & Team
-Machine Learning & Data Science Enthusiast  
+Sneha 
+Data Scientist 
 
 ---

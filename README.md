@@ -57,8 +57,6 @@ Open the notebook in Colab with the badge at the top and choose **Run all**. It 
 
 Python, pandas, scikit-learn, XGBoost, SHAP, Flask, Matplotlib
 
-## Authors
+## Author
 
 **Sneha** · [GitHub](https://github.com/sneha-4515) · [LinkedIn](https://www.linkedin.com/in/snehagoyaljain/)
-
-Team project with Darshit Shingala and Rudra Thumar.
